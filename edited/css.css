@@ -1,0 +1,632 @@
+:root {
+            --cell-size: 80px;
+            --board-bg: #231f1e;
+            --container-bg: #322c2a;
+            --border-accent: #d4af37;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #5c3317 0%, #2b170a 100%);
+            color: #f0f0f0;
+            margin: 0;
+            padding: 18px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: linear-gradient(180deg, #3a3432 0%, #2a2524 100%);
+            border-radius: 14px;
+            padding: 22px 26px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            text-align: center;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            background: linear-gradient(to bottom, #fff3b0, #f5b041, #d35400);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0 0 14px 0;
+            font-size: 2.1em;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+        }
+
+        /* Status Row: Level & Destroyed Counter */
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 22px;
+            margin-bottom: 14px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+
+        .level-display, .destroyed-display {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #f5f5f5;
+            margin: 0;
+        }
+
+        .destroyed-display.danger {
+            color: #ff6b6b;
+            animation: dangerPulse 1s infinite alternate;
+        }
+
+        @keyframes dangerPulse {
+            from { opacity: 0.75; }
+            to { opacity: 1; text-shadow: 0 0 8px rgba(255, 107, 107, 0.8); }
+        }
+
+        /* Controls */
+        .controls {
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .controls button {
+            padding: 10px 18px;
+            font-size: 0.95em;
+            font-weight: 700;
+            background: linear-gradient(145deg, #61dafb, #3aa8c7);
+            color: #1c2026;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+
+        .controls button:hover:not(:disabled) {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .controls button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .controls button:disabled {
+            background: #555;
+            color: #999;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .controls button#sound-toggle-btn {
+            background: linear-gradient(145deg, #f5b041, #d68910);
+            color: #1b1714;
+        }
+
+        .controls button#sound-toggle-btn.muted {
+            background: #4d4d4d;
+            color: #bbb;
+        }
+
+        /* Message Display */
+        .message {
+            font-size: 1.05em;
+            margin-bottom: 16px;
+            min-height: 44px;
+            color: #f0f0f0;
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 10px 16px;
+            width: 100%;
+            max-width: 680px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.45;
+        }
+
+        .inline-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            vertical-align: middle;
+        }
+        .inline-badge svg {
+            width: 16px;
+            height: 16px;
+        }
+        .badge-F { color: #ff8a65; }
+        .badge-W { color: #4fc3f7; }
+        .badge-E { color: #a5d6a7; }
+        .badge-D { color: #ce93d8; }
+
+        /* Board Wrapper & Board */
+        .board-wrapper {
+            position: relative;
+            padding: 6px;
+            border: 3px solid #FF69B4;
+            border-radius: 12px;
+            background-color: #1e1b1a;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(0, 0, 0, 0.8);
+            margin-bottom: 20px;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .board-wrapper.board-quake {
+            animation: boardQuake 0.9s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes boardQuake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-6px, -4px) rotate(-0.8deg); }
+            20% { transform: translate(6px, 3px) rotate(0.8deg); }
+            30% { transform: translate(-6px, 4px) rotate(-0.6deg); }
+            40% { transform: translate(6px, -3px) rotate(0.6deg); }
+            50% { transform: translate(-5px, 3px) rotate(-0.4deg); }
+            60% { transform: translate(5px, -2px) rotate(0.4deg); }
+            70% { transform: translate(-3px, 2px) rotate(-0.2deg); }
+            80% { transform: translate(3px, -1px) rotate(0.2deg); }
+        }
+
+        .game-board {
+            display: grid;
+            gap: 5px;
+            position: relative;
+        }
+
+        .fx-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+            overflow: visible;
+        }
+
+        /* ==================== LIFELIKE ELEMENT CELLS ==================== */
+        .cell {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.2s ease;
+            user-select: none;
+            position: relative;
+            overflow: visible;
+        }
+
+        .cell-visual {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.22), inset 0 -4px 10px rgba(0, 0, 0, 0.7), 0 3px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        .cell-visual svg {
+            width: 88%;
+            height: 88%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* FIRE (F): Volcanic Obsidian & Roaring Plasma Core */
+        .cell.F .cell-visual {
+            background: radial-gradient(circle at 50% 68%, #fff176 0%, #ff5722 45%, #3e0a00 96%);
+            border: 1.5px solid #ff8a65;
+            animation: fireBreath 2s ease-in-out infinite alternate;
+        }
+        @keyframes fireBreath {
+            0% { box-shadow: inset 0 0 10px #ff6d00, 0 0 6px rgba(255, 87, 34, 0.45); }
+            100% { box-shadow: inset 0 0 18px #fff59d, 0 0 14px rgba(255, 145, 0, 0.85); }
+        }
+        .cell.F svg .flame-main {
+            transform-origin: 50% 88%;
+            animation: flameDance 0.95s ease-in-out infinite alternate;
+        }
+        .cell.F svg .flame-side {
+            transform-origin: 50% 88%;
+            animation: flameDance 0.75s ease-in-out infinite alternate-reverse;
+        }
+        @keyframes flameDance {
+            0% { transform: scaleY(0.93) skewX(-3deg); }
+            100% { transform: scaleY(1.08) skewX(3deg); }
+        }
+
+        /* WATER (W): Deep Ocean Surge & Swirling Vortex */
+        .cell.W .cell-visual {
+            background: radial-gradient(circle at 35% 30%, #b3e5fc 0%, #0288d1 50%, #011f3a 98%);
+            border: 1.5px solid #4fc3f7;
+            animation: waterBreath 2.6s ease-in-out infinite alternate;
+        }
+        @keyframes waterBreath {
+            0% { box-shadow: inset 0 0 10px #29b6f6, 0 0 6px rgba(3, 169, 244, 0.45); }
+            100% { box-shadow: inset 0 0 18px #e1f5fe, 0 0 14px rgba(79, 195, 247, 0.8); }
+        }
+        .cell.W svg .wave-curl {
+            transform-origin: 50% 50%;
+            animation: waveSurge 2s ease-in-out infinite alternate;
+        }
+        @keyframes waveSurge {
+            0% { transform: rotate(-4deg) translateY(1px); }
+            100% { transform: rotate(4deg) translateY(-2px); }
+        }
+
+        /* EARTH (E): Craggy Tectonic Monolith & Glowing Veins */
+        .cell.E .cell-visual {
+            background: radial-gradient(circle at 40% 35%, #795548 0%, #3e2723 55%, #160f0d 100%);
+            border: 1.5px solid #a1887f;
+            animation: earthBreath 3s ease-in-out infinite alternate;
+        }
+        @keyframes earthBreath {
+            0% { box-shadow: inset 0 0 10px #6d4c41, 0 0 5px rgba(121, 85, 72, 0.4); }
+            100% { box-shadow: inset 0 0 16px #a5d6a7, 0 0 12px rgba(118, 255, 3, 0.45); }
+        }
+        .cell.E svg .earth-vein {
+            animation: veinGlow 2.2s ease-in-out infinite alternate;
+        }
+        @keyframes veinGlow {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* WIND (D): Stormy Sky & Howling Cyclone Vortex */
+        .cell.D .cell-visual {
+            background: radial-gradient(circle at 50% 50%, #e8eaf6 0%, #5e35b1 50%, #1a103c 98%);
+            border: 1.5px solid #b39ddb;
+            animation: windBreath 1.9s ease-in-out infinite alternate;
+        }
+        @keyframes windBreath {
+            0% { box-shadow: inset 0 0 10px #9575cd, 0 0 6px rgba(149, 117, 205, 0.5); }
+            100% { box-shadow: inset 0 0 18px #ede7f6, 0 0 15px rgba(179, 157, 219, 0.85); }
+        }
+        .cell.D svg .cyclone-spin {
+            transform-origin: 50% 50%;
+            animation: cycloneRotate 2.8s linear infinite;
+        }
+        @keyframes cycloneRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .cell.empty .cell-visual {
+            background-color: #2c2827;
+            border: 2px dashed #5a5250;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Combat Stance on Hover & Selection */
+        .cell:hover:not(.selected):not(.empty):not(.revival-choice) {
+            transform: scale(1.07);
+            z-index: 12;
+        }
+        .cell:hover:not(.selected):not(.empty) .cell-visual {
+            filter: brightness(1.18);
+        }
+
+        .cell.selected {
+            transform: scale(1.1);
+            z-index: 18;
+            animation: battleReady 0.65s ease-in-out infinite alternate;
+        }
+        .cell.selected .cell-visual {
+            box-shadow: 0 0 0 3px #ffd700, 0 0 20px #ffd700 !important;
+        }
+        @keyframes battleReady {
+            from { transform: scale(1.08) translateY(0); }
+            to { transform: scale(1.13) translateY(-3px); }
+        }
+
+        /* Completed Line Highlight */
+        .cell.completed-line-cell .cell-visual {
+            box-shadow: 0 0 0 3px #00ff66, 0 0 16px rgba(0, 255, 102, 0.75) !important;
+        }
+
+        /* ==================== ACTION ANIMATIONS ==================== */
+
+        /* 1. SWAP / SLIDE ANIMATION */
+        @keyframes elementSwap {
+            0% { transform: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(0.92); }
+            60% { transform: translate(0, 0) scale(1.08); filter: brightness(1.25); }
+            100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+        }
+        .anim-swap {
+            animation: elementSwap 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 25;
+        }
+
+        /* 2. CONSUMING ANIMATIONS */
+        /* Fire consumes Water:Fire grows larger and glows fiercely brighter */
+        @keyframes fireConsume {
+            0% { transform: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(1); filter: brightness(1); }
+            40% { transform: translate(0, 0) scale(1.38); filter: brightness(2.2) drop-shadow(0 0 24px #ffeb3b); }
+            75% { transform: translate(0, 0) scale(1.25); filter: brightness(1.8) drop-shadow(0 0 18px #ff5722); }
+            100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+        }
+        .anim-consume-F {
+            animation: fireConsume 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 32;
+        }
+
+        /* Wind consumes Earth: Raging wind tears and shreds Earth */
+        @keyframes windConsume {
+            0% { transform: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(1) rotate(0deg); }
+            35% { transform: translate(0, 0) scale(1.32) rotate(-25deg); filter: brightness(1.85) drop-shadow(0 0 20px #e1bee7); }
+            70% { transform: translate(0, 0) scale(1.22) rotate(375deg); filter: brightness(1.5); }
+            100% { transform: translate(0, 0) scale(1) rotate(360deg); filter: brightness(1); }
+        }
+        .anim-consume-D {
+            animation: windConsume 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 32;
+        }
+
+        /* Water consumes Wind: Crashing splash surge */
+        @keyframes waterConsume {
+            0% { transform: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(1); }
+            35% { transform: translate(0, 0) scale(1.34, 0.84); filter: brightness(1.7); }
+            65% { transform: translate(0, 0) scale(0.92, 1.28); filter: brightness(1.95) drop-shadow(0 0 22px #4fc3f7); }
+            100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+        }
+        .anim-consume-W {
+            animation: waterConsume 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 32;
+        }
+
+        /* Earth consumes Fire: Heavy slam & local quake */
+        @keyframes earthConsume {
+            0% { transform: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(1); }
+            25% { transform: translate(0, -14px) scale(1.26); }
+            45% { transform: translate(0, 4px) scale(1.18); filter: brightness(1.5) drop-shadow(0 0 18px #a5d6a7); }
+            60% { transform: translate(-5px, 0); }
+            75% { transform: translate(5px, 0); }
+            90% { transform: translate(-3px, 0); }
+            100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+        }
+        .anim-consume-E {
+            animation: earthConsume 0.75s ease-out;
+            z-index: 32;
+        }
+
+        /* 3. ROW / COLUMN COMPLETION ANIMATIONS (LEFT-TO-RIGHT) */
+        /* Fire: Chain fire glowing and raging */
+        @keyframes fireRowChain {
+            0% { transform: scale(1); filter: brightness(1); }
+            45% { transform: scale(1.28); filter: brightness(2.3) drop-shadow(0 0 24px #ff9100); }
+            100% { transform: scale(1); filter: brightness(1.1); }
+        }
+        .anim-row-F {
+            animation: fireRowChain 0.65s ease-out forwards;
+            z-index: 28;
+        }
+
+        /* Wind: Hurricane whirling left to right */
+        @keyframes windRowHurricane {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.26) rotate(360deg); filter: brightness(1.85) drop-shadow(0 0 20px #b3e5fc); }
+            100% { transform: scale(1) rotate(720deg); filter: brightness(1); }
+        }
+        .anim-row-D {
+            animation: windRowHurricane 0.7s ease-in-out forwards;
+            z-index: 28;
+        }
+
+        /* Water: Water wave surging left to right */
+        @keyframes waterRowWave {
+            0% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-15px) scale(1.22); filter: brightness(1.9) drop-shadow(0 0 22px #29b6f6); }
+            70% { transform: translateY(4px) scale(0.95); }
+            100% { transform: translateY(0) scale(1); filter: brightness(1); }
+        }
+        .anim-row-W {
+            animation: waterRowWave 0.65s ease-in-out forwards;
+            z-index: 28;
+        }
+
+        /* Earth: Long earthquake with rocks falling into place */
+        @keyframes earthRowRockDrop {
+            0% { transform: translateY(-32px) scale(1.26); filter: brightness(1.5); }
+            45% { transform: translateY(4px) scale(0.94); }
+            60% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+            90% { transform: translateX(-3px); }
+            100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+        }
+        .anim-row-E {
+            animation: earthRowRockDrop 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 28;
+        }
+
+        /* Sweeping Beam / Hurricane Overlays */
+        .sweep-fx {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            border-radius: 10px;
+        }
+
+        .sweep-F {
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 87, 34, 0.35) 25%, rgba(255, 235, 59, 0.92) 60%, #ffffff 85%, transparent 100%);
+            box-shadow: 0 0 30px #ff5722, 0 0 50px #ff9800;
+            animation: sweepLeftToRight 0.85s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+
+        .sweep-W {
+            background: linear-gradient(90deg, transparent 0%, rgba(2, 136, 209, 0.4) 25%, rgba(79, 195, 247, 0.92) 65%, #e1f5fe 90%, transparent 100%);
+            box-shadow: 0 0 28px #03a9f4;
+            animation: sweepLeftToRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .sweep-E {
+            background: linear-gradient(90deg, transparent 0%, rgba(121, 85, 72, 0.5) 30%, rgba(215, 204, 200, 0.85) 70%, transparent 100%);
+            box-shadow: 0 0 24px #8d6e63;
+            animation: sweepLeftToRight 0.95s ease-out forwards;
+        }
+
+        .sweep-D {
+            width: 84px !important;
+            height: 84px !important;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(179, 157, 219, 0.75) 42%, rgba(94, 53, 177, 0.2) 75%, transparent 100%);
+            box-shadow: 0 0 26px #b39ddb;
+            animation: hurricaneLeftToRight 0.92s linear forwards;
+        }
+
+        @keyframes sweepLeftToRight {
+            0% { left: -10%; width: 22%; opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { left: 95%; width: 25%; opacity: 0; }
+        }
+
+        @keyframes hurricaneLeftToRight {
+            0% { left: -35px; transform: rotate(0deg) scale(0.75); opacity: 0; }
+            15% { opacity: 1; transform: rotate(180deg) scale(1.25); }
+            85% { opacity: 1; transform: rotate(900deg) scale(1.25); }
+            100% { left: calc(100% - 35px); transform: rotate(1080deg) scale(0.75); opacity: 0; }
+        }
+
+        /* Particle Burst */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            z-index: 60;
+            animation: particleBurst 0.7s ease-out forwards;
+        }
+
+        @keyframes particleBurst {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
+        }
+
+        /* Revival Choice Styles */
+        .revival-choice-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 10px;
+            padding: 14px;
+            background-color: #252120;
+            border-radius: 10px;
+            border: 1px solid #d4af37;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
+            width: 100%;
+        }
+
+        .revival-choice-container p {
+            width: 100%;
+            margin: 0 0 6px 0;
+            font-size: 1.02em;
+            font-weight: 600;
+            color: #f9e79f;
+        }
+
+        .revival-choice {
+            width: 68px;
+            height: 68px;
+            border: 2px solid transparent;
+            transition: transform 0.15s ease, border-color 0.2s ease;
+        }
+
+        .revival-choice:hover {
+            transform: scale(1.1);
+            border-color: #61dafb;
+        }
+
+        .revival-choice:active {
+            transform: scale(0.95);
+        }
+
+        /* Info Panel */
+        #info-panel {
+            background-color: #2d2827;
+            border: 1px solid rgba(97, 218, 251, 0.45);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-top: 6px;
+            width: 100%;
+            max-width: 560px;
+            text-align: left;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+            font-size: 0.92em;
+        }
+
+        #info-panel h3 {
+            color: #61dafb;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-family: 'Cinzel', serif;
+        }
+
+        #info-panel p {
+            margin-bottom: 8px;
+            line-height: 1.45;
+        }
+
+        #info-panel strong {
+            color: #f5b041;
+        }
+
+        #info-panel ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin: 6px 0 12px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        #info-panel ul li {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 6px 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @media (max-width: 640px) {
+            :root {
+                --cell-size: 62px;
+            }
+            #info-panel ul {
+                grid-template-columns: 1fr;
+            }
+            .game-container {
+                padding: 16px 14px;
+            }
+        }

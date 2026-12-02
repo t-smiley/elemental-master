@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elemental Master Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel ="stylesheet" href="css.css">
+
+</head>
+<body>
+    <div class="game-container">
+        <h1>Elemental Master</h1>
+
+        <div class="status-bar">
+            <div id="level-display" class="level-display">Level: 1</div>
+            <div id="destroyed-display" class="destroyed-display">Destroyed: 0 / 5</div>
+        </div>
+
+        <div class="controls">
+            <button id="reset-button">Reset Game</button>
+            <button id="undo-button">Undo Last Move</button>
+            <button id="sound-toggle-btn">Sound: ON</button>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div id="board-wrapper" class="board-wrapper">
+            <div id="game-board" class="game-board"></div>
+            <div id="fx-layer" class="fx-layer"></div>
+        </div>
+
+        <div id="info-panel">
+            <h3>Game Rules &amp; Info:</h3>
+            <p><strong>Objective:</strong> Form lines of the required length for all active element types to win the level.</p>
+            <p><strong>Interaction Rules:</strong></p>
+            <ul id="rules-dominance-list"></ul>
+            <p><strong>Dominance:</strong> Dominating element replaces the dominated; dominated element is destroyed. If dominated, your element is destroyed and the other remains.</p>
+            <p><strong>Swap:</strong> If elements don't dominate each other, they simply swap places.</p>
+            <p><strong>Revival:</strong> After a new line is formed, you can revive an element and place it on an empty cell (if empty cells exist).</p>
+            <p><strong>Loss Condition:</strong> Destroy too many elements (limit varies by level) and it's Game Over!</p>
+        </div>
+    </div>
+
+    <script src="js.js"></script>
+    
+</body>
+</html>
