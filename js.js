@@ -1228,3 +1228,4 @@
             soundToggleBtn.classList.toggle('muted', muted);
             soundToggleBtn.textContent = muted ? 'Sound: OFF' : 'Sound: ON';
         });
+        
